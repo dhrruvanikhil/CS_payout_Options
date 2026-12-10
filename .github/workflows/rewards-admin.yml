@@ -1,0 +1,111 @@
+name: rewards-admin
+
+# The no-code UI: requests come in as issue forms (.github/ISSUE_TEMPLATE), get applied here,
+# and the result is posted back on the issue. See README.md.
+on:
+  issues:
+    types: [opened, edited, reopened]   # edit a request to retry it; reopen a report request to make it again
+  push:
+    branches: [main]
+    paths: [config.yaml, admin.py, .github/workflows/rewards-admin.yml]
+  workflow_dispatch:                     # "Run workflow" here just refreshes the pinned issue
+
+permissions:
+  contents: write     # save config changes
+  issues: write       # reply to requests, update the pinned issue
+
+jobs:
+  route:
+    if: github.event_name == 'issues' && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    outputs:
+      kind: ${{ steps.parse.outputs.kind }}
+      day: ${{ steps.parse.outputs.day }}
+      date_from: ${{ steps.parse.outputs.date_from }}
+      date_to: ${{ steps.parse.outputs.date_to }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - id: parse
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.issue.body }}
+          ASSOC: ${{ github.event.issue.author_association }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: python admin.py parse >> "$GITHUB_OUTPUT"
+
+  change:
+    needs: route
+    if: contains(fromJSON('["add_quiz","remove_quiz","testers","settings"]'), needs.route.outputs.kind)
+    runs-on: ubuntu-latest
+    concurrency: {group: rewards-config, cancel-in-progress: false}   # one config change at a time
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - id: apply
+        env:
+          BODY: ${{ github.event.issue.body }}
+          AUTHOR: ${{ github.event.issue.user.login }}
+        run: python admin.py apply >> "$GITHUB_OUTPUT"
+      - id: save
+        if: steps.apply.outputs.status == 'ok'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -F commit_msg.txt config.yaml
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Reply
+        if: always() && steps.apply.outputs.status != ''
+        env:
+          STATUS: ${{ steps.apply.outputs.status }}
+          SAVE: ${{ steps.save.outcome }}
+          SHA: ${{ steps.save.outputs.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$STATUS" = "ok" ] && [ "$SAVE" = "success" ]; then
+            python admin.py respond --issue "$ISSUE" --commit "$SHA" --close
+          elif [ "$STATUS" = "unchanged" ]; then
+            python admin.py respond --issue "$ISSUE" --close
+          elif [ "$STATUS" = "ok" ]; then
+            python admin.py respond --issue "$ISSUE" --failed --run-url "$RUN_URL"
+          else
+            python admin.py respond --issue "$ISSUE"
+          fi
+      - name: Refresh the pinned issue
+        if: steps.save.outcome == 'success'
+        run: python admin.py dashboard
+
+  report:
+    needs: route
+    if: needs.route.outputs.kind == 'report'
+    uses: ./.github/workflows/rewards-report.yml
+    secrets: inherit
+    permissions:
+      contents: write
+      issues: write
+    with:
+      day: ${{ needs.route.outputs.day }}
+      from: ${{ needs.route.outputs.date_from }}
+      to: ${{ needs.route.outputs.date_to }}
+      issue_number: ${{ github.event.issue.number }}
+
+  dashboard:
+    if: github.event_name != 'issues'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python admin.py dashboard

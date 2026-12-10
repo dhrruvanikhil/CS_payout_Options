@@ -1,0 +1,37 @@
+name: ⚙️ Settings
+description: Reward amounts, when a reward day starts, and which trades count.
+title: "Change settings"
+body:
+  - type: dropdown
+    id: action
+    attributes:
+      label: What do you want to do?
+      options: ["Change settings"]
+      default: 0
+    validations: {required: true}
+  - type: markdown
+    attributes:
+      value: Leave a field blank to keep it as it is. The current settings are on the pinned "🎁 Quiz rewards" issue.
+  - type: input
+    id: full
+    attributes:
+      label: Reward when all answers are correct (Rs.)
+      placeholder: "50"
+  - type: input
+    id: other
+    attributes:
+      label: Reward otherwise (Rs.)
+      description: Any other score, including 0 correct.
+      placeholder: "25"
+  - type: input
+    id: day_start
+    attributes:
+      label: Reward day starts at
+      description: "A reward day runs from this time to the same time the next day. `00:00` = 00:00 to 23:59:59."
+      placeholder: "00:00"
+  - type: dropdown
+    id: order
+    attributes:
+      label: Which trades count?
+      options: ["Keep as it is", "Any time in the same day", "Only after the quiz was completed"]
+      default: 0

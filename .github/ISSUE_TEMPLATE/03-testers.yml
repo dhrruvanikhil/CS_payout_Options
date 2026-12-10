@@ -1,0 +1,21 @@
+name: 👥 Testers
+description: Add or remove testers. Testers are left out of every report.
+title: "Change testers"
+body:
+  - type: dropdown
+    id: action
+    attributes:
+      label: What do you want to do?
+      options: ["Change testers"]
+      default: 0
+    validations: {required: true}
+  - type: textarea
+    id: add
+    attributes:
+      label: Add these user IDs
+      description: One per line, or separated by commas.
+  - type: textarea
+    id: remove
+    attributes:
+      label: Remove these user IDs
+      description: One per line, or separated by commas.

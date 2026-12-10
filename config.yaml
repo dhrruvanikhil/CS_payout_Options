@@ -1,0 +1,26 @@
+# Quiz reward reports. Change this with the issue forms on the pinned "🎁 Quiz rewards" issue, or edit it here.
+#
+# timezone         : reward days, and trade times written without a timezone, are in this timezone
+# day_start        : a reward day runs from this time to the same time the next day ("00:00" = calendar day)
+# rewards          : rupees for a user who completed a quiz AND traded in the same reward day
+#   full_score     :   every answer correct
+#   other_score    :   any other score, including 0 correct
+# trade_after_quiz : false = any trade in the same reward day counts; true = only trades after the quiz was completed
+# quizzes          : name, Plotline campaign_id (from its URL), questions (a quiz is completed once all are answered
+#                    in one attempt)
+# testers          : user IDs left out of every report
+timezone: Asia/Kolkata
+day_start: "00:00"
+rewards:
+  full_score: 50
+  other_score: 25
+trade_after_quiz: true
+quizzes:
+  - {name: "Quiz 1", campaign_id: "6b0931bddd76d9862cf5c3f5", questions: 3}
+  - {name: "Quiz 2", campaign_id: "6b0931bddd76d9862cf5c3f6", questions: 3}
+  - {name: "Quiz 3", campaign_id: "6b0931bddd76d9862cf5c3f7", questions: 3}
+  - {name: "Quiz 4", campaign_id: "6b0931bddd76d9862cf5c3f8", questions: 3}
+  - {name: "Quiz 5", campaign_id: "6b0931bddd76d9862cf5c3f9", questions: 3}
+  - {name: "Quiz 6", campaign_id: "6b0931bddd76d9862cf5c3fa", questions: 3}
+  - {name: "Quiz 7", campaign_id: "6b0931bddd76d9862cf5c3fb", questions: 3}
+testers: []

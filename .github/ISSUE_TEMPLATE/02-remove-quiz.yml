@@ -1,0 +1,24 @@
+name: 🗑️ Remove a quiz
+description: Stop including a quiz in the reward reports.
+title: "Remove a quiz"
+body:
+  - type: dropdown
+    id: action
+    attributes:
+      label: What do you want to do?
+      options: ["Remove a quiz"]
+      default: 0
+    validations: {required: true}
+  - type: input
+    id: quiz
+    attributes:
+      label: Quiz
+      description: Its number, name or Plotline campaign ID (see the pinned "🎁 Quiz rewards" issue).
+      placeholder: "2"
+    validations: {required: true}
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirm
+      options:
+        - label: Yes, remove this quiz

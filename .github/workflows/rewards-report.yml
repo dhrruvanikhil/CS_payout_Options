@@ -1,0 +1,78 @@
+name: rewards-report
+
+# Makes the reward reports: after a trades CSV is uploaded to uploads/ (one report per day in the file),
+# from the 📄 issue form (via rewards-admin), or from Actions → Run workflow.
+on:
+  push:
+    branches: [main]
+    paths: ["uploads/**"]
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Reward day (YYYY-MM-DD)"
+        type: string
+        default: ""
+      from:
+        description: "Or a custom window: start, e.g. 2026-10-07 00:00"
+        type: string
+        default: ""
+      to:
+        description: "Custom window end (not included)"
+        type: string
+        default: ""
+  workflow_call:
+    inputs:
+      day: {type: string, default: ""}
+      from: {type: string, default: ""}
+      to: {type: string, default: ""}
+      issue_number: {type: number, default: 0}   # request issue to post on; 0 = the pinned issue
+
+permissions:
+  contents: write     # save the report files
+  issues: write       # post the result
+
+concurrency: {group: rewards-report, cancel-in-progress: false}
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}              # to see which files an upload added
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - id: make
+        env:
+          PLOTLINE_API_SECRET: ${{ secrets.PLOTLINE_API_SECRET }}
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          IN_DAY: ${{ inputs.day }}
+          IN_FROM: ${{ inputs.from }}
+          IN_TO: ${{ inputs.to }}
+          LINK_BASE: ${{ github.server_url }}/${{ github.repository }}/blob/main
+        run: |
+          ARGS=(--link-base "$LINK_BASE")
+          if [ "$EVENT" = "push" ]; then ARGS+=(--before "$BEFORE" --after "$GITHUB_SHA"); fi
+          if [ -n "$IN_DAY" ]; then ARGS+=(--day "$IN_DAY"); fi
+          if [ -n "$IN_FROM" ]; then ARGS+=(--from "$IN_FROM"); fi
+          if [ -n "$IN_TO" ]; then ARGS+=(--to "$IN_TO"); fi
+          python rewards.py "${ARGS[@]}"
+      - id: save
+        if: steps.make.outputs.reports != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Reward report: ${{ steps.make.outputs.reports }}"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Post the result
+        if: always() && steps.make.outputs.skip != 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ISSUE: ${{ inputs.issue_number || 0 }}
+          SAVED: ${{ steps.save.outcome == 'failure' && 'failed' || '' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python admin.py post-report --issue "$ISSUE" --close --saved "$SAVED" --run-url "$RUN_URL"

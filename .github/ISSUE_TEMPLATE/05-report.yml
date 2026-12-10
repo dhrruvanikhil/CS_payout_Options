@@ -1,0 +1,33 @@
+name: 📄 Make a report
+description: Make (or remake) the reward file for a day or a custom time range.
+title: "Reward report"
+body:
+  - type: dropdown
+    id: action
+    attributes:
+      label: What do you want to do?
+      options: ["Make a report"]
+      default: 0
+    validations: {required: true}
+  - type: markdown
+    attributes:
+      value: |
+        Uses all trades files uploaded to `uploads/`. Upload the trades CSV first if it isn't there yet.
+        Fill in **Reward day**, or **From** and **To** for a custom window. The result is posted here.
+  - type: input
+    id: day
+    attributes:
+      label: Reward day
+      placeholder: "2026-10-07"
+  - type: input
+    id: from
+    attributes:
+      label: From
+      description: "Optional custom window start (your timezone unless you add one)."
+      placeholder: "2026-10-07 00:00"
+  - type: input
+    id: to
+    attributes:
+      label: To
+      description: "Optional custom window end (not included)."
+      placeholder: "2026-10-08 00:00"

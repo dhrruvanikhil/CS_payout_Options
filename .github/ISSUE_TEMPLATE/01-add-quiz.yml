@@ -1,0 +1,36 @@
+name: ➕ Add a quiz
+description: Include another Plotline quiz in the reward reports.
+title: "Add a quiz"
+body:
+  - type: dropdown
+    id: action
+    attributes:
+      label: What do you want to do?
+      options: ["Add a quiz"]
+      default: 0
+    validations: {required: true}
+  - type: markdown
+    attributes:
+      value: |
+        Fill this in and click **Create**. The change is saved automatically and you'll get a reply here within a minute.
+  - type: input
+    id: name
+    attributes:
+      label: Quiz name
+      description: Shown in the reports.
+      placeholder: "Quiz 1"
+    validations: {required: true}
+  - type: input
+    id: plotline_campaign
+    attributes:
+      label: Plotline campaign ID
+      description: The ID of the quiz's campaign in Plotline (the long code in its URL).
+      placeholder: "6aba5a820ab1771abd70e974"
+    validations: {required: true}
+  - type: input
+    id: questions
+    attributes:
+      label: Number of questions
+      description: A user has completed the quiz once they've answered this many questions (right or wrong) in one attempt.
+      placeholder: "3"
+    validations: {required: true}
