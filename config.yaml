@@ -15,6 +15,5 @@ rewards:
   full_score: 50
   other_score: 25
 trade_after_quiz: true
-quizzes:
-  - {name: "Quiz 1", campaign_id: "6b0931bddd76d9862cf5c3f5", questions: 3}
+quizzes: []
 testers: []
