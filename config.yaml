@@ -19,4 +19,5 @@ quizzes:
   - {name: "Quiz 1", campaign_id: "6b0929d169f434d2db6a31ef", questions: 3}
   - {name: "Quiz 2", campaign_id: "6b0929d169f434d2db6a31f0", questions: 3}
   - {name: "Quiz 3", campaign_id: "6b0929d169f434d2db6a31f1", questions: 3}
+  - {name: "Quiz 4", campaign_id: "6b0929d169f434d2db6a31f2", questions: 3}
 testers: []
